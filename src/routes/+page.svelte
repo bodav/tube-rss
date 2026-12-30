@@ -1,156 +1,71 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import dayjs from 'dayjs';
-	import relativeTime from 'dayjs/plugin/relativeTime';
-	import { resolve } from '$app/paths';
-	import Rail from '#lib/components/Rail.svelte';
-	import { SvelteSet } from 'svelte/reactivity';
-
-	dayjs.extend(relativeTime);
+	import { onMount } from 'svelte';
+	import { page } from '$app/state';
+	import AppShell from '#lib/components/AppShell.svelte';
+	import Sidebar from '#lib/components/Sidebar.svelte';
+	import ChipBar from '#lib/components/ChipBar.svelte';
+	import VideoGrid from '#lib/components/VideoGrid.svelte';
+	import { parseSelection, selectItems, type Selection } from '#lib/selection.ts';
+	import { fromNow } from '#lib/format.ts';
 
 	let { data }: { data: PageData } = $props();
-	type ViewMode = 'category' | 'feed';
-	let viewMode = $state<ViewMode>('category');
-	let selectedCategoryId = $state('');
 
-	// Reactive derived from props so it stays in sync after hydration
-	const stale = $derived(data.feedBundle.metadata.stale);
-	const filteredCategories = $derived(
-		selectedCategoryId
-			? data.feedBundle.categories.filter((category) => category.id === selectedCategoryId)
-			: data.feedBundle.categories
+	// Query params cannot be read while prerendering, so the static HTML is always Home.
+	// Read them only after hydration so server and client markup match.
+	let hydrated = $state(false);
+	onMount(() => {
+		hydrated = true;
+	});
+	const selection: Selection = $derived(
+		hydrated ? parseSelection(page.url.searchParams) : { kind: 'home' }
 	);
-
-	function uniqueChannels<T extends { id: string }>(channels: T[]): T[] {
-		const seen = new SvelteSet<string>();
-		return channels.filter((channel) => {
-			if (seen.has(channel.id)) return false;
-			seen.add(channel.id);
-			return true;
-		});
-	}
-
-	function handleCategoryChange(value: string) {
-		selectedCategoryId = value;
-		if (value) {
-			viewMode = 'feed';
-		}
-	}
+	const view = $derived(selectItems(selection, data.feedBundle, data.playlistBundle));
+	const metadata = $derived(data.feedBundle.metadata);
 </script>
 
-<main class="cc-page">
-	<div class="cc-bg-glow" aria-hidden="true"></div>
-	<header class="cc-header">
-		<h1 class="cc-title">TUBE RSS</h1>
-		<p class="cc-subtitle">
-			Updated {dayjs(data.feedBundle.metadata.generatedAt).fromNow()} from
-			{data.feedBundle.metadata.sourceCount} feeds
-		</p>
-		<div class="cc-header-controls">
-			<div class="cc-browse-wrap">
-				<a class="cc-browse-btn" href={resolve('channels')}>Browse</a>
-			</div>
-			<div class="cc-filter-wrap">
-				<label class="cc-filter-label" for="category-filter">Filter by category</label>
-				<select
-					id="category-filter"
-					class="cc-filter-select"
-					value={selectedCategoryId}
-					onchange={(e) => handleCategoryChange((e.currentTarget as HTMLSelectElement).value)}
-				>
-					<option value="">All categories</option>
-					{#each data.feedBundle.categories as category (category.id)}
-						<option value={category.id}>{category.label}</option>
-					{/each}
-				</select>
-			</div>
+<svelte:head>
+	<title>{view.title === 'Home' ? 'TUBE RSS' : `${view.title} · TUBE RSS`}</title>
+</svelte:head>
 
-			<div class="cc-view-toggle" role="group" aria-label="Video rail grouping">
-				<button
-					class={['cc-toggle-btn', { 'is-active': viewMode === 'category' }]}
-					type="button"
-					onclick={() => (viewMode = 'category')}
-				>
-					By category
-				</button>
+<AppShell status={`Updated ${fromNow(metadata.generatedAt)} from ${metadata.sourceCount} feeds`}>
+	{#snippet sidebar(close)}
+		<Sidebar
+			feedBundle={data.feedBundle}
+			playlistBundle={data.playlistBundle}
+			{selection}
+			onnavigate={close}
+		/>
+	{/snippet}
 
-				<button
-					class={['cc-toggle-btn', { 'is-active': viewMode === 'feed' }]}
-					type="button"
-					onclick={() => (viewMode = 'feed')}
-				>
-					By feed
-				</button>
-			</div>
-		</div>
-	</header>
-
-	{#if stale}
+	{#if metadata.stale}
 		<div class="cc-banner" role="status" aria-live="polite">
-			Feed data is stale ({data.feedBundle.metadata.staleAgeHours}h old). Showing the latest
-			successful refresh.
+			Feed data is stale ({metadata.staleAgeHours}h old). Showing the latest successful refresh.
 		</div>
 	{/if}
 
-	{#if data.feedBundle.categories.length === 0}
-		<section class="cc-empty">
-			<h2>No categories yet</h2>
-			<p>Run feed ingestion to generate data at <code>static/data/feeds.json</code>.</p>
-		</section>
-	{:else if filteredCategories.length === 0}
-		<section class="cc-empty">
-			<h2>No matching categories</h2>
-			<p>Try a different filter value.</p>
-		</section>
-	{:else if viewMode === 'category'}
-		{#each filteredCategories as category, i (category.id)}
-			<section class="cc-section" aria-labelledby={`category-${category.id}`} style:--stagger-i={i}>
-				<div class="cc-section-head">
-					<h2 id={`category-${category.id}`}>{category.label}</h2>
-					<span>{category.items.length} videos</span>
-				</div>
+	<div class="yt-view-head">
+		<h1 class="yt-view-title">
+			{#if view.titleHref}
+				<a
+					class="yt-view-title-link"
+					href={view.titleHref}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					{view.title}<span class="yt-external" aria-hidden="true">↗</span>
+					<span class="sr-only">(opens on YouTube)</span>
+				</a>
+			{:else}
+				{view.title}
+			{/if}
+		</h1>
+		{#if view.subtitle}
+			<p class="yt-view-subtitle">{view.subtitle}</p>
+		{/if}
+	</div>
 
-				<Rail
-					items={category.items}
-					ariaLabel={category.label}
-					emptyMessage="No videos in this category yet."
-				/>
-			</section>
-		{/each}
-	{:else}
-		{#each filteredCategories as category, i (category.id)}
-			<section
-				class="cc-section"
-				aria-labelledby={`feed-category-${category.id}`}
-				style:--stagger-i={i}
-			>
-				<div class="cc-section-head">
-					<h2 id={`feed-category-${category.id}`}>{category.label}</h2>
-					<span>{category.channels.length} feeds</span>
-				</div>
+	<ChipBar chips={view.chips} label={`Filter ${view.title}`} />
 
-				<div class="cc-feed-group">
-					{#if category.channels.length === 0}
-						<section class="cc-empty">
-							<h3>No feeds yet</h3>
-							<p>Enable feeds in <code>config.json</code> and re-run ingestion.</p>
-						</section>
-					{:else}
-						{#each uniqueChannels(category.channels) as channel (channel.id)}
-							<div class="cc-feed-rail-block">
-								<Rail
-									title={channel.title}
-									headCount={`${channel.items.length} videos`}
-									headingTag="h3"
-									items={channel.items}
-									ariaLabel={channel.title}
-									emptyMessage="No videos in this feed yet."
-								/>
-							</div>
-						{/each}
-					{/if}
-				</div>
-			</section>
-		{/each}
-	{/if}
-</main>
+	<VideoGrid items={view.items} emptyMessage={view.emptyMessage} />
+</AppShell>

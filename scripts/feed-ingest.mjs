@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { XMLParser } from 'fast-xml-parser';
 
@@ -101,14 +101,94 @@ function resolveFeedTitle(feed, parsedFeed, channelItems) {
 	return feedTitle || 'Untitled feed';
 }
 
-async function fetchWithRetry(url, timeoutMs, retries) {
+/**
+ * Upload playlists ("UU…" / "UULF…") share their suffix with the channel id ("UC…").
+ * Returns null for ids that are not upload playlists.
+ */
+export function channelIdFromSourceId(sourceId) {
+	if (/^UC[\w-]{22}$/.test(sourceId)) return sourceId;
+	const match = /^UU(?:LF)?([\w-]{22})$/.exec(sourceId);
+	return match ? `UC${match[1]}` : null;
+}
+
+/** Extracts the avatar URL from a channel page's og:image tag, resized to `size` px. */
+export function parseChannelAvatar(html, size = 88) {
+	const match = /<meta property="og:image" content="([^"]+)"/.exec(html);
+	if (!match) return null;
+	const url = match[1].replace(/&amp;/g, '&');
+	if (!/^https:\/\/yt3\.(googleusercontent|ggpht)\.com\//.test(url)) return null;
+	return url.replace(/=s\d+(-|$)/, `=s${size}$1`);
+}
+
+async function fetchChannelAvatar(channelId, timeoutMs, retries) {
+	const html = await fetchWithRetry(
+		`https://www.youtube.com/channel/${channelId}`,
+		timeoutMs,
+		retries,
+		{ 'Accept-Language': 'en', 'User-Agent': 'Mozilla/5.0 (compatible; tube-rss)' }
+	);
+	return parseChannelAvatar(html);
+}
+
+async function readPreviousAvatars() {
+	try {
+		const previous = JSON.parse(await readFile(outputPath, 'utf-8'));
+		const avatars = new Map();
+		for (const category of previous.categories ?? []) {
+			for (const channel of category.channels ?? []) {
+				if (channel.thumbnail) avatars.set(channel.id, channel.thumbnail);
+			}
+		}
+		return avatars;
+	} catch {
+		return new Map();
+	}
+}
+
+/** Adds `thumbnail` to every channel; falls back to the last known avatar if a lookup fails. */
+async function attachAvatars(categories, defaults) {
+	const previous = await readPreviousAvatars();
+	const channels = categories.flatMap((category) => category.channels);
+	const ids = [...new Set(channels.map((channel) => channel.id))];
+	const avatars = new Map();
+	let failed = 0;
+
+	await Promise.all(
+		ids.map(async (id) => {
+			const channelId = channelIdFromSourceId(id);
+			let avatar = null;
+			if (channelId) {
+				try {
+					avatar = await fetchChannelAvatar(
+						channelId,
+						defaults.requestTimeoutMs ?? 12000,
+						defaults.retryCount ?? 1
+					);
+				} catch {
+					// fall through to the cached avatar
+				}
+			}
+			if (!avatar) failed += 1;
+			avatar ??= previous.get(id) ?? null;
+			if (avatar) avatars.set(id, avatar);
+		})
+	);
+
+	for (const channel of channels) {
+		const avatar = avatars.get(channel.id);
+		if (avatar) channel.thumbnail = avatar;
+	}
+	console.log(`Avatars: ${ids.length - failed}/${ids.length} fetched`);
+}
+
+async function fetchWithRetry(url, timeoutMs, retries, headers = undefined) {
 	let attempt = 0;
 	let lastError = null;
 	while (attempt <= retries) {
 		const controller = new AbortController();
 		const timeout = setTimeout(() => controller.abort(), timeoutMs);
 		try {
-			const response = await fetch(url, { signal: controller.signal });
+			const response = await fetch(url, { signal: controller.signal, headers });
 			clearTimeout(timeout);
 			if (!response.ok) {
 				throw new Error(`HTTP ${response.status}`);
@@ -191,6 +271,7 @@ async function main() {
 	}
 
 	categories.sort((a, b) => a.order - b.order);
+	await attachAvatars(categories, defaults);
 
 	const generatedAt = new Date().toISOString();
 	const staleAfterHours = defaults.staleAfterHours ?? 36;
@@ -212,7 +293,9 @@ async function main() {
 	console.log(`Sources: ${sourceCount}, failed: ${failedSources.length}`);
 }
 
-main().catch((error) => {
-	console.error(error);
-	process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+	main().catch((error) => {
+		console.error(error);
+		process.exitCode = 1;
+	});
+}

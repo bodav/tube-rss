@@ -40,6 +40,8 @@ export interface FeedItem {
 export interface FeedChannel {
 	id: string;
 	title: string;
+	/** Channel avatar URL, when the ingest could look it up. */
+	thumbnail?: string;
 	feedUrl: string;
 	items: FeedItem[];
 }

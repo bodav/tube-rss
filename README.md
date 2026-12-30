@@ -60,6 +60,6 @@ Each category defines:
 
 1. `config.json` defines sources per category
 2. `scripts/feed-ingest.mjs` fetches and normalizes feeds
-3. output written to `static/data/feeds.json`
-4. `src/routes/+page.ts` loads local JSON
-5. `src/routes/+page.svelte` renders category rails
+3. output written to `static/data/feeds.json` (and `scripts/channel-ingest.mjs` writes playlist collections such as Time Team to `static/data/channels.json`)
+4. `src/routes/+page.ts` loads both JSON files
+5. `src/routes/+page.svelte` renders a YouTube-style card grid with a sidebar of categories, channels and collections; the selection lives in query params (`?category=`, `?channel=`, `?collection=&season=`)
