@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { FeedItem } from '$lib/types/feeds';
+	import type { FeedItem } from '#lib/types/feeds.ts';
 	import RailCard from './RailCard.svelte';
 
 	type HeadingTag = 'h2' | 'h3';
@@ -38,7 +38,9 @@
 	}
 
 	function handleScroll(direction: 'left' | 'right', e: MouseEvent) {
-		const rail = (e.currentTarget as HTMLElement).closest('.cc-rail-wrap')?.querySelector('.cc-rail');
+		const rail = (e.currentTarget as HTMLElement)
+			.closest('.cc-rail-wrap')
+			?.querySelector('.cc-rail');
 		if (rail) scrollRail(direction, rail as HTMLElement);
 	}
 </script>
@@ -53,10 +55,22 @@
 {/if}
 
 <div class="cc-rail-wrap">
-	<button class="cc-rail-btn cc-rail-btn-prev" aria-label={`Scroll ${ariaLabel} left`} onclick={(e) => handleScroll('left', e)}>&lt;</button>
+	<button
+		class="cc-rail-btn cc-rail-btn-prev"
+		aria-label={`Scroll ${ariaLabel} left`}
+		onclick={(e) => handleScroll('left', e)}
+	>
+		&lt;
+	</button>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-	<div class="cc-rail" role="list" tabindex="0" aria-label={`${ariaLabel} videos`} onkeydown={handleRailKeydown}>
+	<div
+		class="cc-rail"
+		role="list"
+		tabindex="0"
+		aria-label={`${ariaLabel} videos`}
+		onkeydown={handleRailKeydown}
+	>
 		{#if items.length === 0}
 			<article class="cc-card cc-card-empty" role="listitem">
 				<p>{emptyMessage}</p>
@@ -67,5 +81,11 @@
 			{/each}
 		{/if}
 	</div>
-	<button class="cc-rail-btn cc-rail-btn-next" aria-label={`Scroll ${ariaLabel} right`} onclick={(e) => handleScroll('right', e)}>&gt;</button>
+	<button
+		class="cc-rail-btn cc-rail-btn-next"
+		aria-label={`Scroll ${ariaLabel} right`}
+		onclick={(e) => handleScroll('right', e)}
+	>
+		&gt;
+	</button>
 </div>

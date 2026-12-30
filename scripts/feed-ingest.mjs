@@ -87,7 +87,8 @@ function resolveFeedTitle(feed, parsedFeed, channelItems) {
 		return feedTitle;
 	}
 
-	const authorName = typeof parsedFeed?.author?.name === 'string' ? parsedFeed.author.name.trim() : '';
+	const authorName =
+		typeof parsedFeed?.author?.name === 'string' ? parsedFeed.author.name.trim() : '';
 	if (authorName) {
 		return authorName;
 	}

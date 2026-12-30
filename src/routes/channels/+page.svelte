@@ -29,13 +29,15 @@
 	{:else}
 		<section class="cc-channels-grid">
 			{#each data.playlistBundle.channels as channel (channel.id)}
-				<a href={resolve(`/channels/${channel.id}`)} class="cc-channel-card">
+				<a href={resolve(`channels/${channel.id}`)} class="cc-channel-card">
 					<div class="cc-channel-thumb-wrap">
 						<img alt={channel.title} src={channel.thumbnail} class="cc-channel-thumb" />
 					</div>
 					<div class="cc-channel-info">
 						<h2 class="cc-channel-title">{channel.title}</h2>
-						<span class="cc-channel-count">{channel.playlists.length} playlist{channel.playlists.length !== 1 ? 's' : ''}</span>
+						<span class="cc-channel-count">
+							{channel.playlists.length} playlist{channel.playlists.length !== 1 ? 's' : ''}
+						</span>
 					</div>
 				</a>
 			{/each}

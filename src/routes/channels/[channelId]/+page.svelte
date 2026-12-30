@@ -11,12 +11,14 @@
 		<div class="cc-breadcrumbs">
 			<a href={resolve('/')} class="cc-breadcrumb">Frontpage</a>
 			<span class="cc-breadcrumb-sep">/</span>
-			<a href={resolve('/channels')} class="cc-breadcrumb">Channels</a>
+			<a href={resolve('channels')} class="cc-breadcrumb">Channels</a>
 			<span class="cc-breadcrumb-sep">/</span>
 			<span class="cc-breadcrumb-current">{data.channel.title}</span>
 		</div>
 		<h1 class="cc-title">{data.channel.title}</h1>
-		<p class="cc-subtitle">{data.channel.playlists.length} playlist{data.channel.playlists.length !== 1 ? 's' : ''}</p>
+		<p class="cc-subtitle">
+			{data.channel.playlists.length} playlist{data.channel.playlists.length !== 1 ? 's' : ''}
+		</p>
 	</header>
 
 	{#if data.channel.playlists.length === 0}
@@ -27,14 +29,16 @@
 	{:else}
 		<section class="cc-playlists-grid">
 			{#each data.channel.playlists as playlist (playlist.id)}
-				<a href={resolve(`/channels/${data.channel.id}/${playlist.id}`)} class="cc-playlist-card">
+				<a href={resolve(`channels/${data.channel.id}/${playlist.id}`)} class="cc-playlist-card">
 					<div class="cc-playlist-thumb-wrap">
 						{#if playlist.thumbnail}
 							<img alt={playlist.title} src={playlist.thumbnail} class="cc-playlist-thumb" />
 						{:else}
 							<div class="cc-playlist-thumb-placeholder">No image</div>
 						{/if}
-						<span class="cc-playlist-item-count">{playlist.items.length} video{playlist.items.length !== 1 ? 's' : ''}</span>
+						<span class="cc-playlist-item-count">
+							{playlist.items.length} video{playlist.items.length !== 1 ? 's' : ''}
+						</span>
 					</div>
 					<div class="cc-playlist-info">
 						<h2 class="cc-playlist-title">{playlist.title}</h2>

@@ -328,11 +328,7 @@ body {
 	transform: translateY(-50%);
 	width: 3rem;
 	height: 3rem;
-	background: linear-gradient(
-		180deg,
-		rgba(23, 28, 36, 0.9) 0%,
-		rgba(17, 21, 27, 0.92) 100%
-	);
+	background: linear-gradient(180deg, rgba(23, 28, 36, 0.9) 0%, rgba(17, 21, 27, 0.92) 100%);
 	border: 1px solid rgba(255, 255, 255, 0.08);
 	border-radius: 0.5rem;
 	color: color-mix(in oklab, var(--cc-text-secondary) 82%, var(--cc-text-primary) 18%);
@@ -351,11 +347,7 @@ body {
 }
 
 .cc-rail-btn:hover {
-	background: linear-gradient(
-		180deg,
-		rgba(32, 38, 48, 0.94) 0%,
-		rgba(20, 24, 31, 0.96) 100%
-	);
+	background: linear-gradient(180deg, rgba(32, 38, 48, 0.94) 0%, rgba(20, 24, 31, 0.96) 100%);
 	border-color: rgba(255, 255, 255, 0.12);
 	color: var(--cc-text-primary);
 	transform: translateY(-50%) scale(1.05);
@@ -368,11 +360,7 @@ body {
 }
 
 .cc-rail-btn:active {
-	background: linear-gradient(
-		180deg,
-		rgba(17, 21, 27, 0.96) 0%,
-		rgba(13, 16, 21, 0.98) 100%
-	);
+	background: linear-gradient(180deg, rgba(17, 21, 27, 0.96) 0%, rgba(13, 16, 21, 0.98) 100%);
 	transform: translateY(-50%) scale(0.96);
 }
 

@@ -1,6 +1,6 @@
 import { asset } from '$app/paths';
 import type { PageLoad } from './$types';
-import type { PlaylistBundle } from '$lib/types/feeds';
+import type { PlaylistBundle } from '#lib/types/feeds.ts';
 
 const emptyBundle: PlaylistBundle = {
 	metadata: {
@@ -18,7 +18,7 @@ export const prerender = true;
 
 export const load: PageLoad = async ({ fetch }) => {
 	try {
-		const response = await fetch(asset('/data/channels.json'));
+		const response = await fetch(asset('data/channels.json'));
 		if (!response.ok) {
 			return { playlistBundle: emptyBundle };
 		}

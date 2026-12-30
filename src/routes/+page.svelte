@@ -3,7 +3,7 @@
 	import dayjs from 'dayjs';
 	import relativeTime from 'dayjs/plugin/relativeTime';
 	import { resolve } from '$app/paths';
-	import Rail from '$lib/components/Rail.svelte';
+	import Rail from '#lib/components/Rail.svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 
 	dayjs.extend(relativeTime);
@@ -48,7 +48,7 @@
 		</p>
 		<div class="cc-header-controls">
 			<div class="cc-browse-wrap">
-				<a class="cc-browse-btn" href={resolve('/channels')}>Browse</a>
+				<a class="cc-browse-btn" href={resolve('channels')}>Browse</a>
 			</div>
 			<div class="cc-filter-wrap">
 				<label class="cc-filter-label" for="category-filter">Filter by category</label>
@@ -67,16 +67,15 @@
 
 			<div class="cc-view-toggle" role="group" aria-label="Video rail grouping">
 				<button
-					class="cc-toggle-btn"
-					class:is-active={viewMode === 'category'}
+					class={['cc-toggle-btn', { 'is-active': viewMode === 'category' }]}
 					type="button"
 					onclick={() => (viewMode = 'category')}
 				>
 					By category
 				</button>
+
 				<button
-					class="cc-toggle-btn"
-					class:is-active={viewMode === 'feed'}
+					class={['cc-toggle-btn', { 'is-active': viewMode === 'feed' }]}
 					type="button"
 					onclick={() => (viewMode = 'feed')}
 				>
@@ -111,12 +110,20 @@
 					<span>{category.items.length} videos</span>
 				</div>
 
-				<Rail items={category.items} ariaLabel={category.label} emptyMessage="No videos in this category yet." />
+				<Rail
+					items={category.items}
+					ariaLabel={category.label}
+					emptyMessage="No videos in this category yet."
+				/>
 			</section>
 		{/each}
 	{:else}
 		{#each filteredCategories as category, i (category.id)}
-			<section class="cc-section" aria-labelledby={`feed-category-${category.id}`} style:--stagger-i={i}>
+			<section
+				class="cc-section"
+				aria-labelledby={`feed-category-${category.id}`}
+				style:--stagger-i={i}
+			>
 				<div class="cc-section-head">
 					<h2 id={`feed-category-${category.id}`}>{category.label}</h2>
 					<span>{category.channels.length} feeds</span>

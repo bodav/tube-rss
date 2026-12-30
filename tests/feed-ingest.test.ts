@@ -67,7 +67,8 @@ function resolveFeedTitle(
 		return feedTitle;
 	}
 
-	const authorName = typeof parsedFeed?.author?.name === 'string' ? parsedFeed.author.name.trim() : '';
+	const authorName =
+		typeof parsedFeed?.author?.name === 'string' ? parsedFeed.author.name.trim() : '';
 	if (authorName) {
 		return authorName;
 	}
@@ -242,7 +243,9 @@ describe('resolveFeedTitle', () => {
 	});
 
 	it('falls back to channel title when feed title is Videos and author missing', () => {
-		const channelItems = [parseEntry({ 'yt:videoId': 'abc', author: { name: 'DW Documentary' } }, 'src')];
+		const channelItems = [
+			parseEntry({ 'yt:videoId': 'abc', author: { name: 'DW Documentary' } }, 'src')
+		];
 		const title = resolveFeedTitle({}, { title: 'Videos' }, channelItems);
 		expect(title).toBe('DW Documentary');
 	});

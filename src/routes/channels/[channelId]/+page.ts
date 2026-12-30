@@ -1,6 +1,6 @@
 import type { PageLoad } from './$types';
 import { asset } from '$app/paths';
-import type { PlaylistBundle } from '$lib/types/feeds';
+import type { PlaylistBundle } from '#lib/types/feeds.ts';
 import { error } from '@sveltejs/kit';
 
 const emptyBundle: PlaylistBundle = {
@@ -22,7 +22,7 @@ export const load: PageLoad = async ({ params, fetch }) => {
 
 	let playlistBundle = emptyBundle;
 	try {
-		const response = await fetch(asset('/data/channels.json'));
+		const response = await fetch(asset('data/channels.json'));
 		if (response.ok) {
 			playlistBundle = (await response.json()) as PlaylistBundle;
 		}

@@ -1,6 +1,6 @@
 import { asset } from '$app/paths';
 import type { PageLoad } from './$types';
-import type { GeneratedFeedBundle } from '$lib/types/feeds';
+import type { GeneratedFeedBundle } from '#lib/types/feeds.ts';
 
 const emptyBundle: GeneratedFeedBundle = {
 	metadata: {
@@ -17,7 +17,7 @@ const emptyBundle: GeneratedFeedBundle = {
 export const prerender = true;
 
 export const load: PageLoad = async ({ fetch }) => {
-	const response = await fetch(asset('/data/feeds.json'));
+	const response = await fetch(asset('data/feeds.json'));
 	if (!response.ok) {
 		return { feedBundle: emptyBundle };
 	}

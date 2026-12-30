@@ -15,14 +15,20 @@
 		<div class="cc-breadcrumbs">
 			<a href={resolve('/')} class="cc-breadcrumb">Frontpage</a>
 			<span class="cc-breadcrumb-sep">/</span>
-			<a href={resolve('/channels')} class="cc-breadcrumb">Channels</a>
+			<a href={resolve('channels')} class="cc-breadcrumb">Channels</a>
 			<span class="cc-breadcrumb-sep">/</span>
-			<a href={resolve(`/channels/${data.channel.id}`)} class="cc-breadcrumb">{data.channel.title}</a>
+
+			<a href={resolve(`channels/${data.channel.id}`)} class="cc-breadcrumb">
+				{data.channel.title}
+			</a>
+
 			<span class="cc-breadcrumb-sep">/</span>
 			<span class="cc-breadcrumb-current">{data.playlist.title}</span>
 		</div>
 		<h1 class="cc-title">{data.playlist.title}</h1>
-		<p class="cc-subtitle">{data.playlist.items.length} video{data.playlist.items.length !== 1 ? 's' : ''}</p>
+		<p class="cc-subtitle">
+			{data.playlist.items.length} video{data.playlist.items.length !== 1 ? 's' : ''}
+		</p>
 	</header>
 
 	{#if data.playlist.items.length === 0}

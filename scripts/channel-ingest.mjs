@@ -198,7 +198,9 @@ async function main() {
 
 	await writeFile(outputPath, `${JSON.stringify(output, null, '\t')}\n`);
 	console.log(`Generated ${outputPath}`);
-	console.log(`Channels: ${channelsOutput.length}, Playlists: ${sourceCount}, failed: ${failedSources.length}`);
+	console.log(
+		`Channels: ${channelsOutput.length}, Playlists: ${sourceCount}, failed: ${failedSources.length}`
+	);
 }
 
 main().catch((error) => {

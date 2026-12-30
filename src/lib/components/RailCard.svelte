@@ -1,7 +1,7 @@
 <script lang="ts">
 	import dayjs from 'dayjs';
 	import relativeTime from 'dayjs/plugin/relativeTime';
-	import type { FeedItem } from '$lib/types/feeds';
+	import type { FeedItem } from '#lib/types/feeds.ts';
 
 	dayjs.extend(relativeTime);
 
