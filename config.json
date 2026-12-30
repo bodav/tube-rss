@@ -29,11 +29,11 @@
 					"enabled": true
 				},
 				{
-					"url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFN9v4QG3AQEP3zuRvVs2dAg",
+					"url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFB1eDEd1AYG3YrRIJSZzMOQ",
 					"enabled": true
 				},
 				{
-					"url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFB1eDEd1AYG3YrRIJSZzMOQ",
+					"url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFPaAQ4i3kxGiH161WmhD-xQ",
 					"enabled": true
 				}
 			]
@@ -70,6 +70,10 @@
 				{
 					"url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFg3hvCXDzFq6ZwSNcmZ62YA",
 					"enabled": true
+				},
+				{
+					"url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFU64gI8KGwpFyJLwNjfg_mw",
+					"enabled": true
 				}
 			]
 		},
@@ -79,26 +83,11 @@
 			"order": 3,
 			"feeds": [
 				{
-					"url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFBJycsmduvYEL83R_U4JriQ",
-					"enabled": true
-				},
-				{
 					"url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULF1LpsuAUaKoMzzJSEt5WImw",
 					"enabled": true
 				},
 				{
-					"url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFOk-gHyjcWZNj3Br4oxwh0A",
-					"enabled": true
-				}
-			]
-		},
-		{
-			"id": "documentary",
-			"label": "Documentary",
-			"order": 4,
-			"feeds": [
-				{
-					"url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFVogAsASqbceBmQMi1WA39g",
+					"url": "https://www.youtube.com/feeds/videos.xml?playlist_id=UULFLKPca3kwwd-B59HNr-_lvA",
 					"enabled": true
 				}
 			]
